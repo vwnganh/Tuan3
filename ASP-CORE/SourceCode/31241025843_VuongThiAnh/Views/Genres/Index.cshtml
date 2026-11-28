@@ -1,0 +1,39 @@
+@model IEnumerable<_31241025843_VuongThiAnh.Models.Genre>
+
+@{
+    ViewData["Title"] = "Quản lý thể loại";
+}
+
+<div class="section-heading mb-4">
+    <div>
+        <span class="cinema-eyebrow">KHU VỰC QUẢN LÝ</span>
+        <h1 class="h2 mb-1">Quản lý thể loại</h1>
+        <p class="text-muted mb-0">Thêm, xem và cập nhật thể loại phim.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm thể loại</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Tên thể loại</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@item.Name</td>
+                    <td>
+                        <div class="manage-actions justify-content-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.ID">Xem</a>
+                            <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@item.ID">Sửa</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.ID">Xóa</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

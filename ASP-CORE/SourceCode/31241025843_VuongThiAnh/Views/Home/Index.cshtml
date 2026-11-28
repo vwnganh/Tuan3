@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<section class="cinema-hero cinema-home-hero mb-5">
+    <div class="cinema-hero-content">
+        <span class="cinema-eyebrow">NƠI CẢM XÚC LÊN MÀN ẢNH</span>
+        <h1>Vương Anh Cinema</h1>
+        <p>Không gian điện ảnh cho những câu chuyện đáng nhớ. Chọn phim, tìm suất chiếu và đặt vé theo cách thật dễ dàng.</p>
+        <p class="cinema-student-id">31241025843 - Vương Thị Anh</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-primary btn-lg" asp-controller="Movies" asp-action="Index">Khám phá danh sách phim</a>
+            <a class="btn btn-outline-warning btn-lg" href="#cinema-locations">Xem cụm rạp</a>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4" aria-label="Thông tin Vương Anh Cinema">
+    <div class="col-12 col-lg-7">
+        <article class="home-feature-card h-100" id="cinema-locations">
+            <span class="cinema-eyebrow">GẦN BẠN</span>
+            <h2 class="h4 mt-2">Khám phá cụm rạp</h2>
+            <p class="text-muted">Tìm rạp và suất chiếu phù hợp ngay trong trang chi tiết từng bộ phim.</p>
+            <div class="home-location-tags">
+                <span>Quận 1</span>
+                <span>Sư Vạn Hạnh · Quận 10</span>
+                <span>Bình Thạnh</span>
+                <span>TP. Thủ Đức</span>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Thông tin cụm rạp trong đồ án được mô phỏng cho mục đích học tập.</p>
+        </article>
+    </div>
+    <div class="col-12 col-lg-5">
+        <article class="home-feature-card h-100">
+            <span class="cinema-eyebrow">TRẢI NGHIỆM ĐẶT VÉ</span>
+            <h2 class="h4 mt-2">Từ chọn phim đến chọn ghế</h2>
+            <p class="text-muted mb-3">Lọc phim theo thể loại, chọn rạp và suất chiếu, sau đó hoàn tất thông tin vé trong giỏ hàng.</p>
+            <a class="btn btn-outline-primary" asp-controller="Movies" asp-action="Index">Xem phim đang chiếu</a>
+        </article>
+    </div>
+</section>

@@ -1,0 +1,28 @@
+@{
+    ViewBag.Title = "Xác nhận đặt vé";
+    var emailSent = ViewBag.EmailSent is bool sent && sent;
+}
+
+<section class="checkout-summary">
+    <span class="cinema-eyebrow">VƯƠNG ANH CINEMA</span>
+    <h1 class="h2 mt-2">Đặt vé thành công</h1>
+    <p>Đơn đặt vé đã được lưu.</p>
+    <p class="booking-code">
+        <span>Mã xác nhận</span>
+        <strong>@ViewBag.BookingCode</strong>
+    </p>
+    @if (emailSent)
+    {
+        <div class="alert alert-success mb-0" role="status">
+            Email xác nhận đã được gửi đến <strong>@ViewBag.RecipientEmail</strong>.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning mb-0" role="status">
+            Đơn đặt vé đã hoàn tất nhưng email chưa gửi được.
+            <strong>@ViewBag.EmailStatusMessage</strong>
+            Hãy lưu mã xác nhận ở trên và liên hệ rạp nếu cần hỗ trợ.
+        </div>
+    }
+</section>

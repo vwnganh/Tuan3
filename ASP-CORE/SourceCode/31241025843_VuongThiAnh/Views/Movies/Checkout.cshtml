@@ -1,0 +1,219 @@
+@using System.Globalization
+@model _31241025843_VuongThiAnh.Models.BookingCheckoutViewModel
+
+@{
+    ViewBag.Title = "Chọn vé và xác nhận";
+}
+
+<div class="mb-4">
+    <span class="cinema-eyebrow">HOÀN TẤT ĐẶT VÉ</span>
+    <h1 class="h2 mt-2">Chọn vé và thông tin nhận vé</h1>
+    <p class="text-muted mb-0">Chọn suất chiếu, hạng vé và đủ số ghế cho từng phim.</p>
+</div>
+
+<form asp-action="Checkout" method="post" id="bookingForm">
+    <div asp-validation-summary="All" class="text-danger mb-4"></div>
+
+    <h2 class="h4 mb-3">Vé đang đặt</h2>
+    @for (var i = 0; i < Model.Tickets.Count; i++)
+    {
+        var ticket = Model.Tickets[i];
+        var surcharge = BookingCheckoutViewModel.TicketSurcharges.TryGetValue(ticket.TicketType ?? string.Empty, out var currentSurcharge)
+            ? currentSurcharge
+            : 0m;
+        var subtotal = (ticket.BasePrice + surcharge) * ticket.Quantity;
+
+        <section class="booking-movie-card mb-4"
+                 data-ticket-card
+                 data-base-price="@ticket.BasePrice.ToString(CultureInfo.InvariantCulture)">
+            <input asp-for="Tickets[i].MovieId" type="hidden" />
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="cinema-eyebrow">PHIM</span>
+                    <h3 class="h5 mt-1 mb-0">@ticket.MovieTitle</h3>
+                </div>
+                <span class="booking-base-price">@ticket.BasePrice.ToString("N0") ₫ / vé</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="Tickets[i].Quantity" class="form-label">Số lượng vé</label>
+                    <input asp-for="Tickets[i].Quantity"
+                           class="form-control"
+                           type="number"
+                           min="1"
+                           max="@BookingCheckoutViewModel.AvailableSeats.Count"
+                           data-ticket-quantity />
+                    <span asp-validation-for="Tickets[i].Quantity" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="Tickets[i].ShowtimeDate" class="form-label">Ngày chiếu</label>
+                    <input asp-for="Tickets[i].ShowtimeDate"
+                           class="form-control"
+                           type="date"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                    <span asp-validation-for="Tickets[i].ShowtimeDate" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="Tickets[i].Showtime" class="form-label">Suất chiếu</label>
+                    <select asp-for="Tickets[i].Showtime" class="form-select" data-ticket-time>
+                        <option value="">Chọn suất chiếu</option>
+                        @foreach (var showtime in BookingCheckoutViewModel.Showtimes)
+                        {
+                            <option value="@showtime">@showtime</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Tickets[i].Showtime" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label asp-for="Tickets[i].TicketType" class="form-label">Loại vé</label>
+                    <select asp-for="Tickets[i].TicketType" class="form-select" data-ticket-type>
+                        <option value="">Chọn loại vé</option>
+                        @foreach (var ticketType in BookingCheckoutViewModel.TicketSurcharges)
+                        {
+                            <option value="@ticketType.Key"
+                                    data-surcharge="@ticketType.Value.ToString(CultureInfo.InvariantCulture)">
+                                Vé @ticketType.Key
+                                @if (ticketType.Value == 0)
+                                {
+                                    <text> - không phụ thu</text>
+                                }
+                                else
+                                {
+                                    <text> - phụ thu @ticketType.Value.ToString("N0") ₫/vé</text>
+                                }
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="Tickets[i].TicketType" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Tickets[i].CinemaName" class="form-label">Rạp chiếu</label>
+                    <select asp-for="Tickets[i].CinemaName" class="form-select">
+                        <option value="">Chọn rạp chiếu</option>
+                        @foreach (var cinema in CinemaLocationViewModel.Locations)
+                        {
+                            <option value="@cinema.Name">@cinema.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Tickets[i].CinemaName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <fieldset class="mt-4">
+                <legend class="form-label">Chọn ghế ngồi</legend>
+                <p class="text-muted small">Chọn đủ số ghế tương ứng với số lượng vé.</p>
+                <div class="seat-picker">
+                    @foreach (var seat in BookingCheckoutViewModel.AvailableSeats)
+                    {
+                        var seatId = $"seat-{i}-{seat}";
+                        var isSelected = ticket.SelectedSeats != null && ticket.SelectedSeats.Contains(seat);
+                        <label class="seat-option" for="@seatId">
+                            <input id="@seatId"
+                                   type="checkbox"
+                                   name="Tickets[@i].SelectedSeats"
+                                   value="@seat"
+                                   checked="@(isSelected ? "checked" : null)"
+                                   data-seat-checkbox />
+                            <span>@seat</span>
+                        </label>
+                    }
+                </div>
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-2">
+                    <small class="text-muted" data-seat-count aria-live="polite"></small>
+                    <span asp-validation-for="Tickets[i].SelectedSeats" class="text-danger small"></span>
+                </div>
+            </fieldset>
+
+            <div class="booking-line-total mt-4">
+                <span>Tạm tính vé phim này</span>
+                <strong data-ticket-subtotal>@subtotal.ToString("N0") ₫</strong>
+            </div>
+        </section>
+    }
+
+    <section class="checkout-summary mb-4">
+        <h2 class="h5 mb-3">Thông tin khách nhận vé</h2>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="Name" class="form-label">Họ và tên</label>
+                <input asp-for="Name" class="form-control" autocomplete="name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Mobile" class="form-label">Số điện thoại</label>
+                <input asp-for="Mobile" class="form-control" type="tel" autocomplete="tel" />
+                <span asp-validation-for="Mobile" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Email" class="form-label">Email nhận mã vé</label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Address" class="form-label">Địa chỉ liên hệ</label>
+                <input asp-for="Address" class="form-control" autocomplete="street-address" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="checkout-summary booking-total-panel mb-4" aria-live="polite">
+        <div class="checkout-summary-total">
+            <span>Tổng tiền thanh toán</span>
+            <span data-booking-total>@Model.Total.ToString("N0") ₫</span>
+        </div>
+        <p class="small text-muted mb-0 mt-2">Tổng tiền đã bao gồm phụ thu theo loại vé đã chọn.</p>
+    </section>
+
+    <button type="submit" class="btn btn-primary btn-lg">Xác nhận đặt vé</button>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const formatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+            const cards = Array.from(document.querySelectorAll("[data-ticket-card]"));
+            const totalElement = document.querySelector("[data-booking-total]");
+
+            const updateTotals = () => {
+                let grandTotal = 0;
+                cards.forEach((card) => {
+                    const quantity = Number.parseInt(card.querySelector("[data-ticket-quantity]").value, 10) || 0;
+                    const basePrice = Number(card.dataset.basePrice) || 0;
+                    const selectedType = card.querySelector("[data-ticket-type]").selectedOptions[0];
+                    const surcharge = Number(selectedType?.dataset.surcharge) || 0;
+                    const subtotal = (basePrice + surcharge) * quantity;
+                    card.querySelector("[data-ticket-subtotal]").textContent = `${formatter.format(subtotal)} ₫`;
+                    grandTotal += subtotal;
+                });
+                totalElement.textContent = `${formatter.format(grandTotal)} ₫`;
+            };
+
+            cards.forEach((card) => {
+                const quantityInput = card.querySelector("[data-ticket-quantity]");
+                const seatInputs = Array.from(card.querySelectorAll("[data-seat-checkbox]"));
+                const seatCount = card.querySelector("[data-seat-count]");
+                const updateSeatCount = () => {
+                    const selected = seatInputs.filter((seat) => seat.checked).length;
+                    const quantity = Number.parseInt(quantityInput.value, 10) || 0;
+                    seatCount.textContent = `${selected}/${quantity} ghế đã chọn`;
+                    seatCount.classList.toggle("text-danger", selected !== quantity);
+                };
+
+                quantityInput.addEventListener("input", () => {
+                    updateTotals();
+                    updateSeatCount();
+                });
+                card.querySelector("[data-ticket-type]").addEventListener("change", updateTotals);
+                seatInputs.forEach((seat) => seat.addEventListener("change", updateSeatCount));
+                updateSeatCount();
+            });
+
+            updateTotals();
+        })();
+    </script>
+}

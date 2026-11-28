@@ -1,0 +1,74 @@
+@model IEnumerable<_31241025843_VuongThiAnh.Models.Movie>
+
+@{
+    ViewData["Title"] = "Danh sách phim";
+}
+
+<div class="section-heading mb-4">
+    <div>
+        <span class="cinema-eyebrow">ĐANG KHỞI CHIẾU</span>
+        <h1 class="h2 mb-1">Danh sách phim</h1>
+        <p class="text-muted mb-0">Tìm phim theo tên hoặc lọc theo thể loại.</p>
+    </div>
+</div>
+
+@if (TempData["CheckoutMessage"] is string checkoutMessage)
+{
+    <div class="alert alert-warning" role="alert">@checkoutMessage</div>
+}
+
+<form asp-controller="Movies" asp-action="Index" method="get" class="movie-filter-panel row g-3 align-items-end mb-4">
+    <div class="col-12 col-md-5">
+        <label for="searchString" class="form-label">Tìm theo tên phim</label>
+        <input id="searchString"
+               name="searchString"
+               type="search"
+               class="form-control"
+               value="@(ViewData["CurrentSearch"])"
+               placeholder="Nhập tên phim..." />
+    </div>
+    <div class="col-12 col-md-4">
+        <label for="genreId" class="form-label">Thể loại</label>
+        <select id="genreId" name="genreId" class="form-select" asp-items="ViewBag.Genres">
+            <option value="">Tất cả thể loại</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Lọc phim</button>
+        <a class="btn btn-outline-secondary" asp-controller="Movies" asp-action="Index">Xóa lọc</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="status">Không tìm thấy phim phù hợp với tiêu chí đã chọn.</div>
+}
+
+<div class="row g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col-12 col-sm-6 col-lg-4">
+            <article class="card movie-card h-100">
+                <img class="card-img-top movie-poster" src="@item.PicturePath" alt="Poster: @item.Title" />
+                <div class="card-body d-flex flex-column">
+                    <div class="movie-badges mb-3">
+                        <span class="genre-badge">@item.GenreObj.Name</span>
+                        <span class="rating-badge">Rated: @item.Rated</span>
+                    </div>
+                    <h3 class="card-title h5">
+                        <a class="movie-card-details-link stretched-link"
+                           asp-action="Details"
+                           asp-route-id="@item.ID"
+                           aria-label="Xem chi tiết phim @item.Title">@item.Title</a>
+                    </h3>
+                    <p class="movie-price mb-2">@item.Price.ToString("N0") <span>₫ / vé</span></p>
+                    <p class="movie-release mb-2">Khởi chiếu: @item.ReleaseDate.ToString("dd/MM/yyyy")</p>
+                    <p class="movie-summary mb-4">
+                        @item.Summary
+                    </p>
+                    <a class="btn btn-primary movie-buy-button mt-auto" asp-action="AddToCart" asp-route-id="@item.ID">Mua vé</a>
+                </div>
+            </article>
+        </div>
+    }
+</div>

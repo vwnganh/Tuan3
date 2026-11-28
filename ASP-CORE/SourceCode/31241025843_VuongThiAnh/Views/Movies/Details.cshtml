@@ -1,0 +1,179 @@
+@using System.Globalization
+@model _31241025843_VuongThiAnh.Models.Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="movie-detail-hero row g-4 g-lg-5 align-items-center mb-5">
+    <div class="col-12 col-sm-5 col-lg-4">
+        <img class="movie-detail-poster"
+             src="@Model.PicturePath"
+             alt="Poster phim @Model.Title" />
+    </div>
+    <div class="col-12 col-sm-7 col-lg-8">
+        <span class="cinema-eyebrow">VƯƠNG ANH CINEMA · PHIM ĐANG CHIẾU</span>
+        <h1 class="display-5 mt-2 mb-3">@Model.Title</h1>
+        <div class="movie-badges justify-content-start flex-wrap mb-4">
+            <span class="genre-badge">@Model.GenreObj.Name</span>
+            <span class="rating-badge">Rated: @Model.Rated</span>
+        </div>
+
+        <div class="movie-detail-facts row g-3 mb-4">
+            <div class="col-6 col-lg-4">
+                <span>Ngày khởi chiếu</span>
+                <strong>@Model.ReleaseDate.ToString("dd/MM/yyyy")</strong>
+            </div>
+            <div class="col-6 col-lg-4">
+                <span>Giá vé cơ bản</span>
+                <strong class="movie-detail-price">@Model.Price.ToString("N0") ₫</strong>
+            </div>
+            <div class="col-12 col-lg-4">
+                <span>Thể loại</span>
+                <strong>@Model.GenreObj.Name</strong>
+            </div>
+        </div>
+
+        <h2 class="h5">Nội dung phim</h2>
+        <p class="movie-detail-summary">@Model.Summary</p>
+        <a class="btn btn-primary btn-lg mt-2" asp-action="AddToCart" asp-route-id="@Model.ID">Mua vé</a>
+    </div>
+</section>
+
+<section class="screening-section" id="cinemas">
+    <div class="section-heading screening-heading mb-3">
+        <div>
+            <span class="cinema-eyebrow">TÌM SUẤT CHIẾU PHÙ HỢP</span>
+            <h2 class="h3 mb-1">Hệ thống rạp đang chiếu</h2>
+            <p class="text-muted mb-0">Lịch chiếu gần bạn · Các cụm rạp và khoảng cách là thông tin mô phỏng.</p>
+        </div>
+    </div>
+
+    <div class="screening-tools mb-4">
+        <div class="screening-filter">
+            <label for="districtFilter" class="form-label mb-1">Lọc theo khu vực</label>
+            <select id="districtFilter" class="form-select">
+                <option value="">Tất cả khu vực</option>
+                <option value="Quận 1">Quận 1</option>
+                <option value="Quận 10">Quận 10</option>
+                <option value="Bình Thạnh">Bình Thạnh</option>
+                <option value="TP. Thủ Đức">TP. Thủ Đức</option>
+            </select>
+        </div>
+        <button type="button" class="btn btn-outline-warning" id="locateCinemas">
+            Định vị rạp gần tôi
+        </button>
+        <span class="screening-location-status" id="locationStatus" role="status" aria-live="polite">
+            Khoảng cách đang hiển thị là ước tính tham khảo.
+        </span>
+    </div>
+
+    <div class="cinema-location-list">
+        @foreach (var cinema in CinemaLocationViewModel.Locations)
+        {
+            <article class="cinema-location-card"
+                     data-location-card
+                     data-district="@cinema.District"
+                     data-latitude="@cinema.Latitude.ToString(CultureInfo.InvariantCulture)"
+                     data-longitude="@cinema.Longitude.ToString(CultureInfo.InvariantCulture)">
+                <div class="cinema-location-info">
+                    <span class="cinema-eyebrow">@cinema.District</span>
+                    <h3 class="h5 mt-1 mb-2">@cinema.Name</h3>
+                    <p class="cinema-location-address mb-2">@cinema.Address</p>
+                    <div class="cinema-location-meta">
+                        <span class="cinema-format">@cinema.Format</span>
+                        <span data-distance-label>Khoảng cách tham khảo: @cinema.ReferenceDistance</span>
+                    </div>
+                </div>
+                <div class="cinema-screenings">
+                    <span class="screenings-label">Chọn suất chiếu</span>
+                    <div class="screening-times">
+                        @foreach (var showtime in CinemaLocationViewModel.Showtimes)
+                        {
+                            <a class="screening-time-link"
+                               asp-action="BookScreening"
+                               asp-route-id="@Model.ID"
+                               asp-route-cinemaName="@cinema.Name"
+                               asp-route-showtime="@showtime"
+                               aria-label="Đặt vé @Model.Title tại @cinema.Name lúc @showtime">
+                                @showtime
+                            </a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const list = document.querySelector(".cinema-location-list");
+            const cards = Array.from(list.querySelectorAll("[data-location-card]"));
+            const districtFilter = document.getElementById("districtFilter");
+            const locateButton = document.getElementById("locateCinemas");
+            const status = document.getElementById("locationStatus");
+            const distanceFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+            let visitorLocation = null;
+
+            const applyFilter = () => {
+                cards.forEach((card) => {
+                    card.hidden = districtFilter.value !== ""
+                        && card.dataset.district !== districtFilter.value;
+                });
+            };
+
+            const distanceInKm = (latitude, longitude) => {
+                const radians = (degrees) => degrees * Math.PI / 180;
+                const latitudeDelta = radians(latitude - visitorLocation.latitude);
+                const longitudeDelta = radians(longitude - visitorLocation.longitude);
+                const a = Math.sin(latitudeDelta / 2) ** 2
+                    + Math.cos(radians(visitorLocation.latitude))
+                    * Math.cos(radians(latitude))
+                    * Math.sin(longitudeDelta / 2) ** 2;
+                return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            };
+
+            const sortByDistance = () => {
+                cards.sort((left, right) => {
+                    const leftDistance = distanceInKm(Number(left.dataset.latitude), Number(left.dataset.longitude));
+                    const rightDistance = distanceInKm(Number(right.dataset.latitude), Number(right.dataset.longitude));
+                    return leftDistance - rightDistance;
+                });
+
+                cards.forEach((card) => {
+                    const distance = distanceInKm(Number(card.dataset.latitude), Number(card.dataset.longitude));
+                    card.querySelector("[data-distance-label]").textContent =
+                        `${distanceFormatter.format(distance)} km từ vị trí của bạn`;
+                    list.append(card);
+                });
+            };
+
+            districtFilter.addEventListener("change", applyFilter);
+            locateButton.addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    status.textContent = "Trình duyệt không hỗ trợ định vị; danh sách mặc định vẫn được giữ nguyên.";
+                    return;
+                }
+
+                status.textContent = "Đang chờ quyền truy cập vị trí của bạn…";
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        visitorLocation = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        sortByDistance();
+                        applyFilter();
+                        status.textContent = "Đã sắp xếp rạp theo khoảng cách từ vị trí của bạn.";
+                    },
+                    () => {
+                        status.textContent = "Không lấy được vị trí; danh sách mặc định vẫn được giữ nguyên.";
+                    },
+                    { enableHighAccuracy: false, maximumAge: 300000, timeout: 10000 }
+                );
+            });
+        })();
+    </script>
+}

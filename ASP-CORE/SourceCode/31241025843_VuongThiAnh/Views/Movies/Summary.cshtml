@@ -1,0 +1,8 @@
+@model _31241025843_VuongThiAnh.Models.HoaDon
+
+<div class="cart-summary">
+    <span class="cart-summary-label">Giỏ hàng</span>
+    <span class="cart-summary-count">@Model.ChiTietHoaDons.Sum(x => x.SoLuong) sản phẩm</span>
+    <span class="cart-summary-total">@Model.TongTien.ToString("N0") ₫</span>
+    <a class="btn btn-primary btn-sm cart-checkout-button" asp-controller="Movies" asp-action="Checkout">Thanh toán</a>
+</div>

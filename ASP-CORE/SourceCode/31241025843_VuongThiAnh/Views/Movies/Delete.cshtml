@@ -1,0 +1,30 @@
+@model _31241025843_VuongThiAnh.Models.Movie
+
+@{
+    ViewData["Title"] = "Xóa phim";
+}
+
+<section class="admin-form-card">
+    <span class="cinema-eyebrow">QUẢN LÝ PHIM</span>
+    <h1 class="h2 mt-2">Xóa phim</h1>
+    <p>Bạn có chắc chắn muốn xóa phim này không?</p>
+    <div>
+        <h4>@Model.Title</h4>
+        <hr />
+        <dl class="admin-detail-list">
+            <dt>Thể loại</dt>
+            <dd>@(Model.GenreObj?.Name ?? "Chưa phân loại")</dd>
+            <dt>Xếp hạng</dt>
+            <dd>@Model.Rated / 5</dd>
+            <dt>Giá vé</dt>
+            <dd>@Model.Price.ToString("N0") ₫</dd>
+            <dt>Ngày phát hành</dt>
+            <dd>@Model.ReleaseDate.ToString("dd/MM/yyyy")</dd>
+        </dl>
+        <form asp-action="Delete" class="d-flex flex-wrap gap-2">
+            <input type="hidden" asp-for="ID" />
+            <button type="submit" class="btn btn-danger">Xóa phim</button>
+            <a class="btn btn-outline-secondary" asp-action="Manage">Hủy</a>
+        </form>
+    </div>
+</section>

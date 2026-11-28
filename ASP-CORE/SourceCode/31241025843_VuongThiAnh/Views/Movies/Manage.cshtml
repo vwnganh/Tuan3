@@ -1,0 +1,55 @@
+@model IEnumerable<_31241025843_VuongThiAnh.Models.Movie>
+
+@{
+    ViewData["Title"] = "Quản lý phim";
+}
+
+<div class="section-heading mb-4">
+    <div>
+        <span class="cinema-eyebrow">KHU VỰC QUẢN LÝ</span>
+        <h1 class="h2 mb-1">Quản lý phim</h1>
+        <p class="text-muted mb-0">Danh sách phim và các thao tác quản trị.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm phim mới</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle manage-table">
+        <thead>
+            <tr>
+                <th scope="col">Poster</th>
+                <th scope="col">Tên phim</th>
+                <th scope="col">Thể loại</th>
+                <th scope="col">Xếp hạng</th>
+                <th scope="col" class="text-end">Giá vé</th>
+                <th scope="col">Ngày phát hành</th>
+                <th scope="col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in Model)
+            {
+                <tr>
+                    <td>
+                        <img class="manage-poster"
+                             src="@(string.IsNullOrWhiteSpace(movie.PicturePath) ? "/images/no-image.jpg" : movie.PicturePath)"
+                             alt="Poster: @movie.Title"
+                             loading="lazy" />
+                    </td>
+                    <td class="fw-semibold">@movie.Title</td>
+                    <td>@(movie.GenreObj?.Name ?? "Chưa phân loại")</td>
+                    <td>@movie.Rated / 5</td>
+                    <td class="text-end text-nowrap">@movie.Price.ToString("N0") ₫</td>
+                    <td class="text-nowrap">@movie.ReleaseDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <div class="manage-actions">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@movie.ID">Xem</a>
+                            <a class="btn btn-sm btn-outline-warning" asp-action="Edit" asp-route-id="@movie.ID">Sửa</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@movie.ID">Xóa</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

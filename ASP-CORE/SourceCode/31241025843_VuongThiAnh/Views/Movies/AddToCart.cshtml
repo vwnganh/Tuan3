@@ -1,0 +1,57 @@
+@model _31241025843_VuongThiAnh.Models.HoaDon
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<h1 class="h2 mb-4">Giỏ hàng</h1>
+@if (!string.IsNullOrEmpty(ViewBag.CartError as string))
+{
+    <div class="alert alert-danger" role="alert">@ViewBag.CartError</div>
+}
+<div class="table-responsive">
+    <table id="cartTable" class="table">
+        <thead>
+            <tr>
+                <th>Vé / số lượng</th>
+                <th>Phim</th>
+                <th class="text-end">Giá</th>
+                <th class="text-end">Thành tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hoaDonChiTiet in Model.ChiTietHoaDons)
+            {
+                <tr>
+                    <td>
+                        <form asp-action="UpdateCart" method="post" class="cart-quantity-form">
+                            <input type="hidden" name="maMovies" value="@hoaDonChiTiet.MaMovie" />
+                            <label class="visually-hidden" for="quantity-@hoaDonChiTiet.MaMovie">Số lượng vé cho @hoaDonChiTiet.MovieObj.Title</label>
+                            <input id="quantity-@hoaDonChiTiet.MaMovie" class="form-control form-control-sm" type="number" name="soLuong" min="1" value="@hoaDonChiTiet.SoLuong" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Cập nhật</button>
+                        </form>
+                    </td>
+                    <td class="text-start">@hoaDonChiTiet.MovieObj.Title</td>
+                    <td class="text-end">@hoaDonChiTiet.MovieObj.Price.ToString("N0") ₫</td>
+                    <td class="text-end">@((hoaDonChiTiet.SoLuong * hoaDonChiTiet.MovieObj.Price).ToString("N0")) ₫</td>
+                    <td>
+                        <a class="btn btn-sm btn-warning" asp-action="RemoveFromCart" asp-route-maMovies="@hoaDonChiTiet.MaMovie">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end">Tổng cộng:</td>
+                <td class="text-end">@Model.TongTien.ToString("N0") ₫</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="text-center">
+    <a class="btn btn-secondary" asp-action="Index">Tiếp tục chọn phim</a>
+    <a class="btn btn-primary" asp-action="Checkout">Tiến hành thanh toán</a>
+</div>

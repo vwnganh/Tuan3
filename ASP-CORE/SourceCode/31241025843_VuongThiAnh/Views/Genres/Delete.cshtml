@@ -1,0 +1,20 @@
+@model _31241025843_VuongThiAnh.Models.Genre
+
+@{
+    ViewData["Title"] = "Xóa thể loại";
+}
+
+<section class="admin-form-card">
+    <span class="cinema-eyebrow">QUẢN LÝ THỂ LOẠI</span>
+    <h1 class="h2 mt-2">Xóa thể loại</h1>
+    <p>Bạn có chắc chắn muốn xóa thể loại này không?</p>
+    <dl class="admin-detail-list">
+        <dt>Tên thể loại</dt>
+        <dd>@Model.Name</dd>
+    </dl>
+    <form asp-action="Delete" class="d-flex flex-wrap gap-2">
+        <input type="hidden" asp-for="ID" />
+        <button type="submit" class="btn btn-danger">Xóa thể loại</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Hủy</a>
+    </form>
+</section>
